@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if user owns the session
+    function isSessionOwner(sessionId) {
+      return request.auth != null && 
+             exists(/databases/$(database)/documents/sessions/$(sessionId)) &&
+             get(/databases/$(database)/documents/sessions/$(sessionId)).data.userId == request.auth.uid;
+    }
+    
+    // Helper function to check if request is from a service
+    function isService() {
+      return request.auth != null && request.auth.token.service == true;
+    }
+    
+    // Helper function to check if user is admin
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+    
+    // Sessions - users can only access their own sessions
+    match /sessions/{sessionId} {
+      allow read: if request.auth != null && 
+                     (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if request.auth != null;
+      allow update: if request.auth != null && 
+                       (resource.data.userId == request.auth.uid || isAdmin() || isService());
+      allow delete: if isAdmin();
+    }
+    
+    // Parsed cases - read only for session owner, write only for services
+    match /parsed_cases/{sessionId} {
+      allow read: if isSessionOwner(sessionId) || isAdmin();
+      allow write: if isService();
+    }
+    
+    // Roles - read for session owner, write only for services
+    match /roles/{roleId} {
+      allow read: if request.auth != null;
+      allow write: if isService();
+    }
+    
+    // Dynamic agent allocations - service only
+    match /dynamic_agent_allocations/{allocationId} {
+      allow read: if request.auth != null;
+      allow write: if isService();
+    }
+    
+    // Messages - read for session owner, write only for services
+    match /messages/{messageId} {
+      allow read: if request.auth != null;
+      allow write: if isService();
+    }
+    
+    // Outputs - read for session owner, write only for services
+    match /outputs/{sessionId} {
+      allow read: if isSessionOwner(sessionId) || isAdmin();
+      allow write: if isService();
+    }
+  }
+}

@@ -1,0 +1,51 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+.pytest_cache/
+
+# Node
+node_modules/
+.next/
+out/
+.DS_Store
+*.log
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Google Cloud
+*.json
+!package.json
+!tsconfig.json
+credentials/
+service-account-*.json
+
+# Build
+dist/
+build/
+*.egg-info/
+
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# Misc
+.cache/
+temp/
+tmp/
